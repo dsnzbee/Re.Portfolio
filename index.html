@@ -101,7 +101,76 @@
       .project:hover .proj-thumb{height:360px}
 
       @media (max-width:1100px){.projects{grid-template-columns:repeat(2,1fr)}}
-      @media (max-width:720px){.projects{grid-template-columns:1fr}.banner{height:86vh}.title{font-size:32px}.proj-thumb{height:200px}.project:hover .proj-thumb{height:260px}}
+
+      /* --------- MOBILE FIX: replaced media query to keep banner featured content visible --------- */
+      @media (max-width:720px){
+        /* make the projects grid single column (unchanged) */
+        .projects{grid-template-columns:1fr}
+
+        /* --- Banner / Featured (mobile-friendly) --- */
+        /* let banner size be flexible so the text doesn't get pushed out */
+        .banner{
+          height: auto;
+          min-height: 48vh; /* keeps banner visible but not gigantic */
+          max-height: none;
+        }
+
+        /* reduce the big paddings and stack content vertically */
+        .banner-inner{
+          padding:20px;
+          display:flex;
+          flex-direction:column;
+          align-items:flex-start;
+          justify-content:flex-start;
+          gap:16px;
+          min-height:initial;
+        }
+
+        /* make the title/subtitle comfortable on small screens */
+        .title{
+          font-size:28px;
+          line-height:1.05;
+          -webkit-text-stroke:0.45px var(--stroke);
+          text-shadow:0 8px 20px rgba(0,0,0,0.45);
+          max-width:100%;
+          hyphens:auto;
+          word-break:break-word;
+        }
+        .subtitle{
+          font-size:15px;
+          max-width:100%;
+        }
+
+        /* featured area becomes full width and sits under the intro */
+        .featured-wrap{
+          width:100%;
+          align-self:stretch;
+          padding:12px;
+          margin-top:6px;
+          box-sizing:border-box;
+        }
+
+        /* make the featured cards full width (no horizontal scroll) */
+        .featured{
+          gap:12px;
+          overflow:visible;
+          flex-wrap:wrap;
+        }
+        .featured-card{
+          min-width:unset;
+          width:100%;
+        }
+
+        /* reduce thumbnail heights */
+        .thumb, .proj-thumb{height:160px}
+        .project:hover .proj-thumb{height:200px}
+
+        /* ensure overlay (dark gradient) doesn't hide the text */
+        .banner::before{
+          background:linear-gradient(180deg,rgba(0,0,0,0.36),rgba(0,0,0,0.36));
+          z-index:2;
+        }
+      }
 
       .reveal{opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.9,.2,1)}
       .reveal.active{opacity:1;transform:none}
