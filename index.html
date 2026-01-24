@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>dsnzb — Portfolio</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+      :root{
+        --bg-top: #0b0c0d;
+        --bg-bottom: #2f3136;
+        --accent: #7289da;
+
+        --text: #e6eef6;
+        --muted: #a8b3bf;
+        --stroke: rgba(0,0,0,0.48);
+
+        /* header vars */
+        --header-bg: rgba(255,255,255,0.035);
+        --header-border: rgba(255,255,255,0.06);
+      }
+
+      *{box-sizing:border-box}
+      html,body{height:100%;margin:0;font-family:'Space Grotesk',Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial;color:var(--text);-webkit-font-smoothing:antialiased;background:linear-gradient(180deg,var(--bg-top),var(--bg-bottom))}
+
+      /* subtle back glow */
+      .back-glow{pointer-events:none;position:fixed;inset:0;z-index:-1;mix-blend-mode:screen;opacity:0.9;background-image:radial-gradient(500px 240px at 15% 20%, rgba(114,137,218,0.06), transparent 12%), radial-gradient(420px 200px at 82% 70%, rgba(64,64,70,0.03), transparent 14%)}
+
+      /* progress bar + scrollbar */
+      #progress{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--accent),#9aa7d8);width:0;z-index:9999;border-radius:2px}
+      ::-webkit-scrollbar{width:12px} ::-webkit-scrollbar-track{background:transparent} ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(114,137,218,0.16),rgba(114,137,218,0.08));border-radius:999px;border:3px solid transparent;background-clip:padding-box}
+      body{scrollbar-width:thin;scrollbar-color:rgba(114,137,218,0.14) transparent}
+
+      /* header - translucent Apple-like bar */
+      header{
+        position:fixed;
+        left:12px;
+        right:12px;
+        top:16px;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        padding:10px 18px;
+        gap:20px;
+        z-index:60;
+        background:var(--header-bg);
+        backdrop-filter:blur(10px) saturate(120%);
+        -webkit-backdrop-filter:blur(10px) saturate(120%);
+        border-radius:12px;
+        border:1px solid var(--header-border);
+        box-shadow:0 6px 18px rgba(0,0,0,0.35);
+      }
+
+      .brand{display:flex;gap:14px;align-items:center}
+      /* removed logo artwork — only the name remains */
+      .brand h1{font-size:20px;margin:0;font-weight:800;letter-spacing:0.2px;color:var(--text);}
+
+      nav{display:flex;gap:12px;align-items:center}
+      nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:13px;transition:all .18s ease}
+      nav a:hover{color:var(--text);background:rgba(255,255,255,0.02)}
+      .cta{padding:8px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#9aa7d8);color:#071026;font-weight:700;box-shadow:0 8px 26px rgba(0,0,0,0.45)}
+
+      /* hero/banner */
+      .hero{height:100vh;min-height:680px;display:flex;align-items:center;justify-content:center;padding:0 28px}
+      .banner{position:relative;overflow:hidden;border-radius:14px;box-shadow:0 30px 90px rgba(0,0,0,0.6);background-size:cover;background-position:center center;width:100%;height:92vh;max-height:980px}
+      .banner::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.28),rgba(0,0,0,0.32));z-index:2}
+
+      .banner-inner{position:relative;z-index:6;padding:56px;display:flex;gap:40px;align-items:flex-end;justify-content:space-between;min-height:92vh}
+
+      /* text outline / stroke and shadow for readability */
+      .eyebrow{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,0.6)}
+      .title{font-size:46px;line-height:1.02;font-weight:800;margin:6px 0;background:linear-gradient(90deg,var(--text),#cbdff8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0.6px var(--stroke);text-shadow:0 12px 36px rgba(0,0,0,0.5)}
+      .subtitle{font-size:17px;color:var(--muted);max-width:78%;text-shadow:0 1px 2px rgba(0,0,0,0.6)}
+
+      .cta-row{display:flex;gap:12px;margin-top:18px}
+      .btn{padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.005));cursor:pointer;backdrop-filter:blur(4px);font-weight:700}
+      .btn.primary{background:linear-gradient(90deg,var(--accent),#9aa7d8);color:#071026;border:none}
+
+      /* featured overlay (unchanged visual, slightly refined) */
+      .featured-wrap{width:60%;display:flex;flex-direction:column;gap:16px;padding:18px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.04);backdrop-filter: blur(12px) saturate(120%);-webkit-backdrop-filter: blur(12px) saturate(120%);box-shadow: 0 18px 46px rgba(0,0,0,0.55);align-self:flex-end}
+      .featured-label{font-size:12px;color:var(--muted);text-transform:uppercase}
+      .featured{display:flex;gap:16px;overflow:auto;padding-bottom:8px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+      .featured-card{min-width:420px;border-radius:12px;padding:18px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);box-shadow:0 18px 40px rgba(0,0,0,0.36);display:flex;flex-direction:column;gap:12px;transition:transform .25s;backdrop-filter: blur(8px) saturate(110%);-webkit-backdrop-filter: blur(8px) saturate(110%);} 
+      .featured-card strong{font-size:15px;-webkit-text-stroke:0.4px var(--stroke);text-shadow:0 6px 18px rgba(0,0,0,0.45)}
+      .thumb{height:240px;border-radius:10px;background:rgba(0,0,0,0.12);display:grid;place-items:center;color:var(--muted);font-weight:700;background-size:cover;background-position:center}
+
+      main{max-width:1200px;margin:28px auto;padding:0 28px}
+      section{margin:28px 0;padding:8px}
+      h2{font-weight:800;margin:6px 0;-webkit-text-stroke:0.4px var(--stroke);text-shadow:0 6px 22px rgba(0,0,0,0.45)}
+
+      /* projects grid (15) */
+      .projects{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+      .project{background: rgba(255,255,255,0.02);padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.03);transition:transform .38s cubic-bezier(.2,.9,.2,1),box-shadow .38s;display:flex;flex-direction:column;overflow:hidden;position:relative;backdrop-filter: blur(8px) saturate(110%);-webkit-backdrop-filter: blur(8px) saturate(110%);} 
+      .project .proj-thumb{height:260px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.005));display:grid;place-items:center;color:var(--muted);font-weight:700;margin-bottom:12px;background-size:cover;background-position:center}
+      .project h3{margin:0;font-size:16px;-webkit-text-stroke:0.35px var(--stroke);text-shadow:0 6px 16px rgba(0,0,0,0.45)}
+      .project p{color:var(--muted);font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,0.6)}
+
+      .project:hover{transform:translateY(-12px) scale(1.01);box-shadow:0 30px 90px rgba(0,0,0,0.36);z-index:40}
+      .project:hover .proj-thumb{height:360px}
+
+      @media (max-width:1100px){.projects{grid-template-columns:repeat(2,1fr)}}
+      @media (max-width:720px){.projects{grid-template-columns:1fr}.banner{height:86vh}.title{font-size:32px}.proj-thumb{height:200px}.project:hover .proj-thumb{height:260px}}
+
+      .reveal{opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.9,.2,1)}
+      .reveal.active{opacity:1;transform:none}
+
+      a:focus,button:focus,input:focus,textarea:focus{outline:3px solid rgba(114,137,218,0.14);outline-offset:3px}
+
+      /* overlay styles (compact & full) */
+      #project-overlay{position:fixed;inset:8vh 8vw;display:flex;align-items:center;justify-content:center;padding:18px;border-radius:12px;background:rgba(11,13,16,0.72);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 40px 120px rgba(0,0,0,0.6);opacity:0;pointer-events:none;transform:scale(0.995);transition:opacity .28s ease,transform .28s ease;z-index:9998}
+      #project-overlay.open{opacity:1;pointer-events:auto;transform:scale(1)}
+      #overlay-close{position:absolute;right:18px;top:12px;background:transparent;border:none;color:var(--muted);font-size:20px;padding:8px;border-radius:8px;cursor:pointer}
+      #overlay-inner{display:flex;gap:18px;align-items:stretch;width:100%;height:100%}
+      #overlay-inner.compact{flex-direction:column;align-items:center;justify-content:center}
+      #overlay-image{flex:1;border-radius:8px;background-size:cover;background-position:center;box-shadow:inset 0 0 80px rgba(0,0,0,0.25);min-height:60vh;width:100%;cursor:pointer}
+      #overlay-info{width:100%;Padding:12px;display:flex;flex-direction:column;gap:8px;align-items:center}
+      #overlay-info h3{margin:0;font-size:20px}
+      #overlay-info p{display:none}
+      #project-overlay.full #overlay-info p{display:block;color:var(--muted)}
+
+      /* about hero (big like featured) */
+      .about-hero{position:relative;border-radius:14px;overflow:hidden;background-size:cover;background-position:center;margin:24px 0;padding:0}
+      /* FIX: make overlay subtler and avoid heavy blur so text stays readable */
+      .about-hero::after{
+        content:'';
+        position:absolute;
+        inset:0;
+        /* slightly darker translucent layer (no heavy backdrop blur) */
+        background:linear-gradient(180deg, rgba(2,8,14,0.55), rgba(2,8,14,0.55));
+        z-index:4;
+        pointer-events:none;
+      }
+      .about-inner{position:relative;z-index:6;padding:42px 48px;display:flex;gap:24px;align-items:center;min-height:280px}
+      .about-text{max-width:800px}
+      .about-text h2{margin-top:0}
+      /* FIX: make text color full --text for readability and tone down shadow */
+      .about-text p{font-size:16px;color:var(--text);text-shadow:0 1px 1px rgba(0,0,0,0.45);line-height:1.55}
+
+      /* ---------- Contact section (compact single-row) ---------- */
+      .contact-hero{
+        position:relative;
+        border-radius:12px;
+        overflow:hidden;
+        background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        border:1px solid rgba(255,255,255,0.03);
+        backdrop-filter: blur(12px) saturate(120%);
+        -webkit-backdrop-filter: blur(12px) saturate(120%);
+        padding:14px 16px;
+        margin:22px 0;
+        display:flex;
+        gap:12px;
+        align-items:center;
+        justify-content:space-between;
+        flex-wrap:wrap;
+      }
+
+      .contact-left{
+        min-width:220px;
+      }
+
+      .contact-left h2{margin:0 0 6px 0;font-size:16px}
+      .contact-left p{color:var(--muted);margin:0;font-size:13px}
+
+      /* compact inline buttons row */
+      .contact-actions{
+        display:flex;
+        gap:10px;
+        align-items:center;
+        flex-wrap:nowrap;
+      }
+
+      .contact-btn{
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+        padding:8px 12px;
+        border-radius:10px;
+        font-weight:700;
+        font-size:13px;
+        text-decoration:none;
+        color:#071026;
+        background:linear-gradient(90deg,var(--accent),#9aa7d8);
+        border:none;
+        cursor:pointer;
+      }
+
+      .contact-btn svg{width:18px;height:18px;flex:0 0 18px}
+
+      @media (max-width:780px){
+        .contact-hero{padding:12px;gap:8px}
+        .contact-actions{width:100%;justify-content:space-between}
+        .contact-left{width:100%}
+      }
+
+    </style>
+  </head>
+  <body>
+    <div class="back-glow" aria-hidden="true"></div>
+    <div id="progress" aria-hidden="true"></div>
+
+    <header>
+      <div class="brand">
+        <div>
+          <h1>dsnzb</h1>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <!-- HERO / Banner -->
+    <section class="hero" aria-label="Banner with rocket">
+      <div class="banner" role="img" aria-label="Banner" id="banner-el">
+        <div class="banner-inner">
+          <div class="hero-left">
+            <div class="eyebrow reveal">Featured Work</div>
+            <h2 class="title reveal">Redefining Roblox developing.</h2>
+            <p class="subtitle reveal">a developer that pays attention to the smallest details. Want realism? That's exactly why I'm here for!</p>
+
+            <div class="cta-row reveal">
+              <button class="btn primary" onclick="scrollToSection('projects')">See my work</button>
+            </div>
+          </div>
+
+          <div class="featured-wrap reveal" id="featured-wrap">
+            <div class="featured-label">Swipe to explore</div>
+            <div class="featured" id="featured">
+              <div class="featured-card" data-feature-index="0">
+                <div class="thumb" data-img-index="0"></div>
+                <strong>Hyper-realistic airport</strong>
+                <div style="color:var(--muted);font-size:13px"></div>
+              </div>
+
+              <div class="featured-card" data-feature-index="1">
+                <div class="thumb" data-img-index="1"></div>
+                <strong>Hyper-realistic Launchpad</strong>
+                <div style="color:var(--muted);font-size:13px"></div>
+              </div>
+
+              <div class="featured-card" data-feature-index="2">
+                <div class="thumb" data-img-index="2"></div>
+                <strong>Open-world Driving Sim</strong>
+                <div style="color:var(--muted);font-size:13px"></div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(180deg,transparent,rgba(0,0,0,0.28));z-index:8"></div>
+      </div>
+    </section>
+
+    <main>
+      <!-- Projects: now 15 -->
+      <section id="projects" aria-labelledby="projects-title">
+        <h2 id="projects-title">Projects</h2>
+        <div class="projects reveal">
+          <!-- We'll generate 15 project cards. Rename your files to project1..project15 in assets/ -->
+          <article class="project" tabindex="0" data-project-index="0">
+            <div class="proj-thumb" data-img-index="0"></div>
+            <div class="proj-content"><h3>Project 1</h3><p>Hyper-Realistic runway, with realistic lighting.</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="1">
+            <div class="proj-thumb" data-img-index="1"></div>
+            <div class="proj-content"><h3>Project 2</h3><p>Hyper Realistic Launchpad, with focus on atmosphere and tusswork</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="2">
+            <div class="proj-thumb" data-img-index="2"></div>
+            <div class="proj-content"><h3>Project 3</h3><p>Open World Driving Sim, focusing on Part-Terrainwork, and lag optimisation.</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="3">
+            <div class="proj-thumb" data-img-index="3"></div>
+            <div class="proj-content"><h3>Project 4</h3><p>An Open-World Low-Poly map. Focusing on Object Placement and Lag Optimisation</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="4">
+            <div class="proj-thumb" data-img-index="4"></div>
+            <div class="proj-content"><h3>Project 5</h3><p>Sci-Fi Lobby. Focusing on Futurism and Lighting</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="5">
+            <div class="proj-thumb" data-img-index="5"></div>
+            <div class="proj-content"><h3>Project 6</h3><p>Hyper-Realistic Fire Department, Focusing on Civil Architecture.</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="6">
+            <div class="proj-thumb" data-img-index="6"></div>
+            <div class="proj-content"><h3>Project 7</h3><p>A Simplistic Cultural-Asian Household</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="7">
+            <div class="proj-thumb" data-img-index="7"></div>
+            <div class="proj-content"><h3>Project 8</h3><p>Modern Urban Mansion</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="8">
+            <div class="proj-thumb" data-img-index="8"></div>
+            <div class="proj-content"><h3>Project 9</h3><p>Another Open world game, Less focus on lag optimisation</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="9">
+            <div class="proj-thumb" data-img-index="9"></div>
+            <div class="proj-content"><h3>Project 10</h3><p>Cultural English Household</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="10">
+            <div class="proj-thumb" data-img-index="10"></div>
+            <div class="proj-content"><h3>Project 11</h3><p>American Football ground with immersive Low-Poly Town-Like Background</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="11">
+            <div class="proj-thumb" data-img-index="11"></div>
+            <div class="proj-content"><h3>Project 12</h3><p>An FPS map, In the style of the game "Duels"</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="12">
+            <div class="proj-thumb" data-img-index="12"></div>
+            <div class="proj-content"><h3>Project 13</h3><p>Semi-Relaistic Civil Garage. Focusing on Attention To Detail</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="13">
+            <div class="proj-thumb" data-img-index="13"></div>
+            <div class="proj-content"><h3>Project 14</h3><p>Photo-Realistic New York City. Focusing on Urban Architecture.</p></div>
+          </article>
+
+          <article class="project" tabindex="0" data-project-index="14">
+            <div class="proj-thumb" data-img-index="14"></div>
+            <div class="proj-content"><h3>Project 15</h3><p>Urban Mansion With fully detailed interior.</p></div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- About (larger, with faint banner) -->
+      <section id="about" aria-labelledby="about-title">
+        <div class="about-hero" id="about-hero">
+          <div class="about-inner">
+            <div class="about-text">
+              <h2 id="about-title">About</h2>
+              <p>I'm <strong>dsnzb</strong> —  a highly realistic builder with a deep passion for creating immersive and detailed environments. Every project I work on is crafted with precision, ensuring that even the smallest details are accounted for. From textures to structural accuracy, I focus on delivering high-quality builds that stand out for their realism and attention to detail.
+
+With <strong>5 years</strong> of experience in development, I have refined my building techniques while also gaining a foundational understanding of scripting. This allows me to integrate functionality into my builds, bringing them to life in ways that go beyond static environments. I am constantly learning and evolving, always striving for greater realism and innovation in my work.</p>
+              
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact -->
+      <section id="contact" aria-labelledby="contact-title">
+        <div class="contact-hero" role="region" aria-label="Contact">
+          <div class="contact-left">
+            <h2 id="contact-title">Contact</h2>
+            <p>Want to reach out? Quick links below — both Roblox accounts, Discord, and GitHub.</p>
+          </div>
+
+          <div class="contact-actions" role="list">
+            <!-- Roblox - Main (search by username for stability) -->
+            <a class="contact-btn" role="listitem" aria-label="FIexEz Roblox" href="https://www.roblox.com/search/users?keyword=FIexEz" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="none" fill-rule="evenodd"><rect width="18" height="18" x="3" y="3" rx="2.2" transform="rotate(20 12 12)" fill="#FFFFFF"/></g></svg>
+              FIexEz
+            </a>
+
+            <!-- Roblox - Builder -->
+            <a class="contact-btn" role="listitem" aria-label="Solvaen Roblox" href="https://www.roblox.com/search/users?keyword=Solvaen" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="none" fill-rule="evenodd"><rect width="18" height="18" x="3" y="3" rx="2.2" transform="rotate(20 12 12)" fill="#FFFFFF"/></g></svg>
+              Solvaen
+            </a>
+
+            <!-- Discord -->
+            <a class="contact-btn" role="listitem" aria-label="Discord dsnzb" href="https://discord.com/users/952551900346204240" target="_blank" rel="noopener noreferrer">
+              <!-- simple Discord glyph (brand-like) -->
+              <svg viewBox="0 0 71 55" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60.6 4.5C54.9 1.1 48.3 0 41.9 0c-6.4 0-13 .9-19 3.1-1 .4-2 0-2.6-.8C16.9 0 7.6 1.2 1.9 4.5 0 5.6-.4 8.1.4 10.1c3.2 10 7.6 18.5 12.9 24.5 4.4 4.9 9 8.3 13.7 10.6 1.2.6 2.6.2 3.5-.8 1.8-2 3.6-4 5.1-6.1 3.3.7 6.7 1 10.1 1 3.6 0 7.2-.4 10.7-1.3 1.4 2.1 3.2 4.2 5 6.2.9 1 2.4 1.4 3.6.8 4.6-2.3 9.2-5.6 13.7-10.4C80 28.7 84 20.1 88 10.1c.8-2-.2-4.5-2.4-5.6-5.7-3.3-15-4.5-22-4.5-0.7 0-1.4 0-2 .1C61.6 3.8 61.1 4.1 60.6 4.5z" fill="#0b0c0d"/></svg>
+              Discord
+            </a>
+
+            <!-- GitHub -->
+            <a class="contact-btn" role="listitem" aria-label="GitHub dsnzbee" href="https://github.com/dsnzbee" target="_blank" rel="noopener noreferrer">
+              <!-- simplified Octocat mark -->
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.2-1.2-1.5-1.2-1.5-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.6.2.8-.5.2-.4.6-.6.9-.7-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2 1-.3 2-.5 3-.6 1 0 2 0 3 .6 2.3-1.6 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.3.8.9.8 1.9v2.8c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z" fill="#0b0c0d"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer style="max-width:1200px;margin:36px auto;padding:8px 28px;color:var(--muted);font-size:13px">© dsnzb — Built with focus on work & clarity</footer>
+
+    <!-- overlay -->
+    <div id="project-overlay" aria-hidden="true">
+      <button id="overlay-close" aria-label="Close preview">✕</button>
+      <div id="overlay-inner" class="compact">
+        <div id="overlay-image" role="button" tabindex="0"></div>
+        <div id="overlay-info">
+          <h3 id="overlay-title"></h3>
+          <p id="overlay-desc"></p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ---------------- CONFIG: set the folder and expected FILENAMEs here ----------------
+      // IMPORTANT: do NOT include extensions here. Rename your files to these names (banner, aboutBanner, project1..project15)
+      const CONFIG = {
+        basePath: 'assets/',     // folder where your images live (relative to this HTML file). Use '' for same folder.
+        names: {
+          banner: 'banner',       // expected filename for the main banner (no extension)
+          aboutBanner: 'aboutBanner', // optional faint banner for About (no extension)
+          projects: [
+            'project1','project2','project3','project4','project5',
+            'project6','project7','project8','project9','project10',
+            'project11','project12','project13','project14','project15'
+          ]
+        },
+        // tried in order until one loads successfully
+        tryExt: ['.webp', '.png', '.jpg', '.jpeg']
+      };
+
+      // helper: try to find an existing image by testing extensions. returns Promise<string|null>
+      function findExistingImage(basePath, name){
+        return new Promise(resolve=>{
+          const exts = CONFIG.tryExt;
+          let i = 0;
+          function tryNext(){
+            if(i >= exts.length) return resolve(null);
+            const url = basePath + name + exts[i++];
+            const img = new Image();
+            img.onload = ()=> resolve(url);
+            img.onerror = ()=> tryNext();
+            img.src = url;
+          }
+          tryNext();
+        });
+      }
+
+      // apply images to DOM using the filename-based CONFIG
+      (async function applyConfiguredImages(){
+        try{
+          // banner
+          const bannerEl = document.getElementById('banner-el');
+          if(bannerEl && CONFIG.names.banner){
+            const url = await findExistingImage(CONFIG.basePath, CONFIG.names.banner);
+            if(url) bannerEl.style.backgroundImage = `url('${url}')`;
+          }
+
+          // about banner (faint + blurred overlay applied via CSS ::after)
+          const aboutHero = document.getElementById('about-hero');
+          if(aboutHero && CONFIG.names.aboutBanner){
+            const url = await findExistingImage(CONFIG.basePath, CONFIG.names.aboutBanner);
+            if(url){
+              aboutHero.style.backgroundImage = `url('${url}')`;
+              aboutHero.style.backgroundSize = 'cover';
+              aboutHero.style.backgroundPosition = 'center';
+              // make it faint by layering a darker overlay in CSS ::after. You can change the opacity in the CSS if you want it fainter.
+            }
+          }
+
+          // projects array
+          const projectNames = CONFIG.names.projects || [];
+          const nodes = Array.from(document.querySelectorAll('[data-img-index]'));
+
+          await Promise.all(nodes.map(async el=>{
+            const idx = Number(el.getAttribute('data-img-index'));
+            if(isNaN(idx)) return;
+            const name = projectNames[idx];
+            if(!name) return;
+            const url = await findExistingImage(CONFIG.basePath, name);
+            if(url){
+              const bg = `linear-gradient(180deg,rgba(0,0,0,0.12),rgba(0,0,0,0.22)), url('${url}')`;
+              el.style.backgroundImage = bg;
+              el.style.backgroundSize = 'cover';
+              el.style.backgroundPosition = 'center';
+              el.setAttribute('data-bg', bg);
+            }
+          }));
+        }catch(err){
+          console.warn('Image resolver error', err);
+        }
+      })();
+
+      /* ---------- Scroll progress ---------- */
+      (function(){
+        const progress = document.getElementById('progress');
+        function onScroll(){
+          const h = document.documentElement.scrollHeight - innerHeight;
+          const pct = (pageYOffset / Math.max(1,h)) * 100;
+          progress.style.width = pct + '%';
+        }
+        addEventListener('scroll', throttle(onScroll, 16));
+        onScroll();
+        function throttle(fn, wait){let last=0;return (...a)=>{const now=Date.now();if(now-last>wait){last=now;fn(...a)}}}
+      })();
+
+      /* ---------- Reveal on scroll ---------- */
+      (function(){
+        const obs = new IntersectionObserver((entries)=>{
+          for(const e of entries){
+            if(e.isIntersecting) e.target.classList.add('active');
+          }
+        },{threshold:0.12});
+        document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+      })();
+
+      /* ---------- Featured carousel drag support ---------- */
+      (function(){
+        const f = document.getElementById('featured');
+        if(!f) return;
+        let isDown=false,startX,scrollLeft;
+        f.addEventListener('mousedown', e=>{isDown=true;f.classList.add('dragging');startX=e.pageX - f.offsetLeft;scrollLeft=f.scrollLeft});
+        f.addEventListener('mouseleave', ()=>{isDown=false;f.classList.remove('dragging')});
+        f.addEventListener('mouseup', ()=>{isDown=false;f.classList.remove('dragging')});
+        f.addEventListener('mousemove', e=>{if(!isDown) return; e.preventDefault();const x=e.pageX - f.offsetLeft;const walk=(x-startX)*1.6;f.scrollLeft=scrollLeft-walk});
+        // touch
+        f.addEventListener('touchstart', e=>{startX=e.touches[0].pageX - f.offsetLeft;scrollLeft=f.scrollLeft}, {passive:true});
+        f.addEventListener('touchmove', e=>{const x=e.touches[0].pageX - f.offsetLeft;const walk=(x-startX)*1.6;f.scrollLeft=scrollLeft-walk}, {passive:true});
+      })();
+
+      /* ---------- Wheel passthrough for banner and horizontal containers ---------- */
+      (function(){
+        function passthroughHandler(e){
+          const overlayOpenFull = document.getElementById('project-overlay').classList.contains('full');
+          if(overlayOpenFull) return;
+
+          const el = e.currentTarget;
+          const deltaX = e.deltaX;
+          const deltaY = e.deltaY;
+
+          if(Math.abs(deltaX) > Math.abs(deltaY) && el.scrollWidth > el.clientWidth){
+            return; // allow horizontal scroll
+          }
+
+          window.scrollBy({top: deltaY, left:0});
+          e.preventDefault();
+        }
+
+        const nodes = [];
+        const f = document.getElementById('featured'); if(f) nodes.push(f);
+        const banner = document.getElementById('banner-el'); if(banner) nodes.push(banner);
+        const featuredWrap = document.getElementById('featured-wrap'); if(featuredWrap) nodes.push(featuredWrap);
+
+        nodes.forEach(n=>{ n.addEventListener('wheel', passthroughHandler, {passive:false}); });
+      })();
+
+      /* ---------- Click-only preview -> full overlay logic ---------- */
+      (function(){
+        const overlay = document.getElementById('project-overlay');
+        const overlayInner = document.getElementById('overlay-inner');
+        const overlayImage = document.getElementById('overlay-image');
+        const overlayTitle = document.getElementById('overlay-title');
+        const overlayDesc = document.getElementById('overlay-desc');
+        const closeBtn = document.getElementById('overlay-close');
+
+        const projectNodes = Array.from(document.querySelectorAll('.project'));
+        const featuredNodes = Array.from(document.querySelectorAll('.featured-card'));
+        const clickableNodes = projectNodes.concat(featuredNodes);
+
+        function getDataFrom(node){
+          const imgEl = node.querySelector('.proj-thumb') || node.querySelector('.thumb');
+          const titleEl = node.querySelector('h3') || node.querySelector('strong');
+          const descEl = node.querySelector('p');
+          const bg = imgEl && (imgEl.style.backgroundImage || imgEl.getAttribute('data-bg'));
+          return {bg, title: titleEl ? titleEl.textContent.trim() : '', desc: descEl ? descEl.textContent.trim() : ''};
+        }
+
+        function openCompact(node){
+          const {bg, title, desc} = getDataFrom(node);
+          if(bg){ overlayImage.style.backgroundImage = bg; overlayImage.style.backgroundSize='cover'; overlayImage.style.backgroundPosition='center'; }
+          else{ overlayImage.style.backgroundImage = 'none'; overlayImage.style.backgroundColor = 'rgba(255,255,255,0.02)'; }
+          overlayTitle.textContent = title || '';
+          overlayDesc.textContent = desc || '';
+
+          overlay.classList.add('open','compact');
+          overlay.classList.remove('full');
+          overlayInner.classList.add('compact');
+          overlayInner.classList.remove('full');
+          overlay.setAttribute('aria-hidden','false');
+
+          document.body.style.overflow = ''; // compact preview doesn't lock scroll
+        }
+
+        function openFull(){
+          overlay.classList.remove('compact');
+          overlay.classList.add('full');
+          overlayInner.classList.remove('compact');
+          overlayInner.classList.add('full');
+
+          document.body.style.overflow = 'hidden';
+        }
+
+        function closeAll(){
+          overlay.classList.remove('open','compact','full');
+          overlayInner.classList.remove('compact','full');
+          overlay.setAttribute('aria-hidden','true');
+          document.body.style.overflow = '';
+        }
+
+        // attach click handlers
+        clickableNodes.forEach(node=>{
+          node.addEventListener('click', (e)=>{ e.preventDefault(); openCompact(node); });
+        });
+
+        // clicking the image in compact -> open full
+        overlayImage.addEventListener('click', ()=>{ if(overlay.classList.contains('open') && overlay.classList.contains('compact')){ openFull(); } });
+        overlayImage.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') openFull(); });
+
+        // close controls
+        closeBtn.addEventListener('click', closeAll);
+        addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeAll(); });
+        overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeAll(); });
+
+      })();
+
+      /* utility */
+      function scrollToSection(id){const el=document.getElementById(id);if(!el) return;el.scrollIntoView({behavior:'smooth',block:'start'});}    
+
+    </script>
+  </body>
+</html>
