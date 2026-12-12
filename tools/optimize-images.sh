@@ -31,6 +31,21 @@ for size in 800 1600; do
 done
 echo "project2-hero"
 
+# Landing page copy of project13 with the Roblox axis gizmo (top right) and the
+# thin screenshot border trimmed off
+width=$(sips -g pixelWidth assets/project13.png | awk '/pixelWidth/ {print $2}')
+height=$(sips -g pixelHeight assets/project13.png | awk '/pixelHeight/ {print $2}')
+edge=8
+cropw=$((width * 92 / 100 - edge))
+croph=$((height - 2 * edge))
+for size in 800 1600; do
+  target=$size
+  [ "$cropw" -lt "$size" ] && target=$cropw
+  cwebp -quiet -q 82 -crop $edge $edge "$cropw" "$croph" -resize "$target" 0 \
+    assets/project13.png -o "assets/web/project13-hero-$size.webp"
+done
+echo "project13-hero"
+
 # About page background: aboutBanner with the menu icons trimmed off the top
 width=$(sips -g pixelWidth assets/aboutBanner.png | awk '/pixelWidth/ {print $2}')
 height=$(sips -g pixelHeight assets/aboutBanner.png | awk '/pixelHeight/ {print $2}')

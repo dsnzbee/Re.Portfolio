@@ -184,8 +184,6 @@ function onHorizontalSwipe(element, onSwipe) {
 /* ---------- Full-screen image viewer ---------- */
 const viewer = document.getElementById('viewer');
 const viewerImage = document.getElementById('viewer-image');
-const viewerTitle = document.getElementById('viewer-title');
-const viewerDesc = document.getElementById('viewer-desc');
 const viewerCount = document.getElementById('viewer-count');
 
 let gallery = [];
@@ -196,9 +194,7 @@ function showImage(index) {
   const link = gallery[position];
 
   viewerImage.src = link.href;
-  viewerImage.alt = link.dataset.title;
-  viewerTitle.textContent = link.dataset.title;
-  viewerDesc.textContent = link.dataset.desc;
+  viewerImage.alt = link.querySelector('img').alt;
   viewerCount.textContent = `${position + 1} / ${gallery.length}`;
 }
 
