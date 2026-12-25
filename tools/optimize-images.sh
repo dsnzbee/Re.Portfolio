@@ -31,20 +31,23 @@ for size in 800 1600; do
 done
 echo "project2-hero"
 
-# Landing page copy of project13 with the Roblox axis gizmo (top right) and the
-# thin screenshot border trimmed off
-width=$(sips -g pixelWidth assets/project13.png | awk '/pixelWidth/ {print $2}')
-height=$(sips -g pixelHeight assets/project13.png | awk '/pixelHeight/ {print $2}')
-edge=8
-cropw=$((width * 92 / 100 - edge))
-croph=$((height - 2 * edge))
-for size in 800 1600; do
-  target=$size
-  [ "$cropw" -lt "$size" ] && target=$cropw
-  cwebp -quiet -q 82 -crop $edge $edge "$cropw" "$croph" -resize "$target" 0 \
-    assets/project13.png -o "assets/web/project13-hero-$size.webp"
+# Newest projects (image.png, image1.png, ...) with the thin screenshot border
+# trimmed off
+edge=12
+for src in assets/image*.png; do
+  name=$(basename "$src" .png)
+  width=$(sips -g pixelWidth "$src" | awk '/pixelWidth/ {print $2}')
+  height=$(sips -g pixelHeight "$src" | awk '/pixelHeight/ {print $2}')
+  cropw=$((width - 2 * edge))
+  croph=$((height - 2 * edge))
+  for size in 800 1600; do
+    target=$size
+    [ "$cropw" -lt "$size" ] && target=$cropw
+    cwebp -quiet -q 82 -crop $edge $edge "$cropw" "$croph" -resize "$target" 0 \
+      "$src" -o "assets/web/$name-$size.webp"
+  done
+  echo "$name"
 done
-echo "project13-hero"
 
 # About page background: aboutBanner with the menu icons trimmed off the top
 width=$(sips -g pixelWidth assets/aboutBanner.png | awk '/pixelWidth/ {print $2}')

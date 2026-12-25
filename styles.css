@@ -337,13 +337,13 @@ button {
   flex: 1 1 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: var(--seam);
   grid-template-areas:
-    "a a b c d d e"
-    "f s g t h u i"
-    "j k k l m m n";
+    "a a b c c d d e"
+    "f s g t h u i j"
+    "k l l m n o p q";
 }
 
 .wall__grid li {
@@ -397,7 +397,7 @@ button {
       "f f g"
       "h i i";
   }
-  /* the six extra images have no area on small screens */
+  /* the nine extra images have no area on small screens */
   .wall__shot--extra { display: none; }
 }
 
@@ -428,14 +428,16 @@ button {
 }
 
 /* mixed tile sizes, none narrower than a third of the page; the pattern
-   repeats every 15 and leaves no holes:
-   1-2 wide pair, 3-8 six small, 9-10 + 11 + 12-13 small/big mix, 14-15 banner + big */
+   repeats every 18 and leaves no holes:
+   1-4 two wide pairs (newest work), 5-10 six small, 11 + 12 + 13-15 small/big mix,
+   16 + 17-18 banner + two small */
 .project                     { grid-column: span 2; }
-.project:nth-child(15n + 1),
-.project:nth-child(15n + 2)  { grid-area: span 2 / span 3; }
-.project:nth-child(15n + 11),
-.project:nth-child(15n)      { grid-area: span 2 / span 2; }
-.project:nth-child(15n + 14) { grid-area: span 2 / span 4; }
+.project:nth-child(18n + 1),
+.project:nth-child(18n + 2),
+.project:nth-child(18n + 3),
+.project:nth-child(18n + 4)  { grid-area: span 2 / span 3; }
+.project:nth-child(18n + 12) { grid-area: span 2 / span 2; }
+.project:nth-child(18n + 16) { grid-area: span 2 / span 4; }
 
 @media (hover: hover) {
   .project a:hover img { transform: scale(1.04); }
